@@ -16,13 +16,18 @@ Sources (clone the repos next to this one, or pass --src):
     pitch-tactics  Simsek00/Mobil       futbol_menajer/docs/privacy/
                    Two files: gizlilik-politikasi.md (tr), privacy-policy.md (en).
 
+    sinkshot       hybrid-casual        Docs/legal/sinkshot/
+                   Privacy: gizlilik-politikasi.md (tr), privacy-policy.md (en).
+                   Terms:   kullanim-kosullari.md (tr), terms-of-use.md (en).
+
 Usage:
 
     python3 tools/build-privacy.py \\
         --hexaword /home/user/hexaword \\
-        --pitch-tactics /home/user/mobil
+        --pitch-tactics /home/user/mobil \\
+        --sinkshot /home/user/hybrid-casual
 
-Writes hexaword/privacy/index.html and pitch-tactics/privacy/index.html.
+Writes <game>/privacy/index.html, and sinkshot/terms/index.html.
 Re-run it whenever a policy changes upstream; never hand-edit the output.
 """
 
@@ -444,8 +449,8 @@ PAGE = """<!DOCTYPE html>
 
             <div class="footer-bottom">
                 <span>© <span data-year>2026</span> Meok Apps</span>
-                <span lang="en">This page is the published privacy policy for {game_name}.</span>
-                <span lang="tr">Bu sayfa {game_name} için yayımlanmış gizlilik politikasıdır.</span>
+                <span lang="en">This page is the published {doc_en} for {game_name}.</span>
+                <span lang="tr">Bu sayfa {game_name} için yayımlanmış {doc_tr}.</span>
             </div>
         </div>
     </footer>
@@ -514,6 +519,8 @@ HEX_STYLE = """
 GAMES = {
     "hexaword": dict(
         game_name="HexaWord",
+        doc_en="privacy policy",
+        doc_tr="gizlilik politikasıdır",
         game_path="/hexaword/",
         path="/hexaword/privacy/",
         body_class="t-hex",
@@ -548,6 +555,8 @@ GAMES = {
     ),
     "pitch-tactics": dict(
         game_name="Pitch Tactics",
+        doc_en="privacy policy",
+        doc_tr="gizlilik politikasıdır",
         game_path="/pitch-tactics/",
         path="/pitch-tactics/privacy/",
         body_class="t-pitch",
@@ -582,6 +591,63 @@ GAMES = {
 }
 
 
+SINKSHOT_BASE = dict(
+    game_name="SinkShot",
+    # No page of its own until the game ships; the portfolio entry is what exists.
+    game_path="/portfolio/#sinkshot",
+    body_class="t-sink",
+    theme_color="#14323F",
+    extra_style="",
+    hw_current="",
+    pt_current="",
+    other_name="HexaWord",
+    other_path="/hexaword/",
+    other_privacy="/hexaword/privacy/",
+    favicon=(
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+        "%3Crect width='32' height='32' rx='8' fill='%2314323F'/%3E%3Ccircle cx='16' cy='16' r='9' "
+        "fill='%23E5484D' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E"
+    ),
+)
+
+
+def sibling_link(path: str, en: str, tr: str) -> str:
+    return (
+        f'                        <li><a href="{path}">'
+        f'<span lang="en">{en}</span><span lang="tr">{tr}</span></a></li>'
+    )
+
+
+GAMES["sinkshot"] = dict(
+    SINKSHOT_BASE,
+    path="/sinkshot/privacy/",
+    doc_en="privacy policy",
+    doc_tr="gizlilik politikasıdır",
+    store_link=sibling_link("/sinkshot/terms/", "Terms of use", "Kullanım koşulları"),
+    title_en="SinkShot Privacy Policy | Meok Apps",
+    title_tr="SinkShot Gizlilik Politikası | Meok Apps",
+    desc_en=(
+        "The privacy policy for SinkShot: what the game stores on your device, what this "
+        "version does not collect, and your rights under the KVKK and the GDPR."
+    ),
+    desc_tr=(
+        "SinkShot gizlilik politikası ve KVKK aydınlatma metni: oyunun cihazınızda ne "
+        "sakladığı, bu sürümün neyi toplamadığı ve haklarınız."
+    ),
+)
+GAMES["sinkshot-terms"] = dict(
+    SINKSHOT_BASE,
+    path="/sinkshot/terms/",
+    doc_en="terms of use",
+    doc_tr="kullanım koşullarıdır",
+    store_link=sibling_link("/sinkshot/privacy/", "Privacy policy", "Gizlilik politikası"),
+    title_en="SinkShot Terms of Use | Meok Apps",
+    title_tr="SinkShot Kullanım Koşulları | Meok Apps",
+    desc_en="The terms of use for SinkShot, a puzzle game by Meok Apps.",
+    desc_tr="Meok Apps'in bulmaca oyunu SinkShot'un kullanım koşulları.",
+)
+
+
 def build(key: str, md_tr: str, md_en: str) -> str:
     cfg = GAMES[key]
     body = "\n".join(
@@ -599,7 +665,8 @@ def build(key: str, md_tr: str, md_en: str) -> str:
 
 
 def write(key: str, markup: str) -> None:
-    out_dir = os.path.join(ROOT, key, "privacy")
+    # The page's address is also where it lives in the repository.
+    out_dir = os.path.join(ROOT, *GAMES[key]["path"].strip("/").split("/"))
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8") as fh:
@@ -611,10 +678,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hexaword", help="path to a Simsek00/HexaWord checkout")
     ap.add_argument("--pitch-tactics", help="path to a Simsek00/Mobil checkout")
+    ap.add_argument("--sinkshot", help="path to a hybrid-casual checkout")
     args = ap.parse_args()
 
-    if not args.hexaword and not args.pitch_tactics:
-        ap.error("give at least one of --hexaword / --pitch-tactics")
+    if not args.hexaword and not args.pitch_tactics and not args.sinkshot:
+        ap.error("give at least one of --hexaword / --pitch-tactics / --sinkshot")
 
     if args.hexaword:
         src = os.path.join(args.hexaword, "docs", "privacy-policy.md")
@@ -630,6 +698,16 @@ def main() -> int:
         md_tr = open(os.path.join(base, "gizlilik-politikasi.md"), encoding="utf-8").read()
         md_en = open(os.path.join(base, "privacy-policy.md"), encoding="utf-8").read()
         write("pitch-tactics", build("pitch-tactics", md_tr=md_tr, md_en=md_en))
+
+    if args.sinkshot:
+        base = os.path.join(args.sinkshot, "Docs", "legal", "sinkshot")
+        for key, tr_name, en_name in (
+            ("sinkshot", "gizlilik-politikasi.md", "privacy-policy.md"),
+            ("sinkshot-terms", "kullanim-kosullari.md", "terms-of-use.md"),
+        ):
+            md_tr = open(os.path.join(base, tr_name), encoding="utf-8").read()
+            md_en = open(os.path.join(base, en_name), encoding="utf-8").read()
+            write(key, build(key, md_tr=md_tr, md_en=md_en))
 
     return 0
 
