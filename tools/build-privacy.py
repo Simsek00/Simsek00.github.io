@@ -366,6 +366,9 @@ PAGE = """<!DOCTYPE html>
                 <a href="/">
                     <span lang="en">Home</span><span lang="tr">Ana sayfa</span>
                 </a>
+                <a href="/portfolio/">
+                    <span lang="en">Portfolio</span><span lang="tr">Portfolyo</span>
+                </a>
                 <a href="/pitch-tactics/"{pt_current}>Pitch Tactics</a>
                 <a href="/hexaword/"{hw_current}>HexaWord</a>
                 <a href="/about/">
@@ -563,7 +566,7 @@ GAMES = {
         ),
         store_link=(
             '                        <li><a href="https://play.google.com/store/apps/details?id=com.pitchtactics.mehmetokur">'
-            'Google Play</a></li>'
+            'Google Play</a></li><li><a href="https://apps.apple.com/app/id6838038669">App Store</a></li>'
         ),
         title_en="Pitch Tactics Privacy Policy | Meok Apps",
         title_tr="Pitch Tactics Gizlilik Politikası | Meok Apps",
