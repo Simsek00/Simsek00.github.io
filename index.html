@@ -40,7 +40,7 @@
     </script>
 
     <style>
-        /* ---- the two game panels, the only page-specific layout here ---- */
+        /* ---- the game panels, the only page-specific layout here ---- */
 
         .game {
             display: grid;
@@ -190,6 +190,38 @@
 
         :root[data-theme="dark"] .g-hex .game-art {
             background: linear-gradient(165deg, #3A2E1B, #241C10);
+        }
+
+        .g-sink {
+            --accent: #2F63C8;
+            --accent-ink: #FFFFFF;
+            --accent-soft: rgba(47, 99, 200, .1);
+        }
+
+        .g-sink .game-art {
+            background: linear-gradient(165deg, #DCEBFA, #C3DAF3);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .g-sink {
+                --accent: #82A9F2;
+                --accent-ink: #0B1730;
+                --accent-soft: rgba(130, 169, 242, .14);
+            }
+
+            :root:not([data-theme="light"]) .g-sink .game-art {
+                background: linear-gradient(165deg, #17283F, #0F1B2C);
+            }
+        }
+
+        :root[data-theme="dark"] .g-sink {
+            --accent: #82A9F2;
+            --accent-ink: #0B1730;
+            --accent-soft: rgba(130, 169, 242, .14);
+        }
+
+        :root[data-theme="dark"] .g-sink .game-art {
+            background: linear-gradient(165deg, #17283F, #0F1B2C);
         }
 
         /* ---- hero mark ---- */
@@ -637,6 +669,120 @@
                             </g>
                             <text x="130" y="120" font-size="36" text-anchor="middle"
                                 dominant-baseline="central">🍯</text>
+                        </svg>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- ========================= coming soon ======================== -->
+        <section id="soon">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">
+                        <span lang="en">Coming soon</span>
+                        <span lang="tr">Yakında</span>
+                    </p>
+                    <h2>
+                        <span lang="en">Next on the shelf</span>
+                        <span lang="tr">Sıradaki oyun</span>
+                    </h2>
+                    <p lang="en">
+                        The third game is in the works: shorter levels, one gesture, and
+                        the same rules as the first two.
+                    </p>
+                    <p lang="tr">
+                        Üçüncü oyun yolda: daha kısa seviyeler, tek hareket ve ilk ikisiyle
+                        aynı kurallar.
+                    </p>
+                </div>
+
+                <!-- ---------- SinkShot ---------- -->
+                <article class="game g-sink reveal">
+                    <div class="game-body">
+                        <span class="badge soon">
+                            <span class="dot"></span>
+                            <span lang="en">Coming soon to Google Play &amp; App Store</span>
+                            <span lang="tr">Yakında Google Play ve App Store'da</span>
+                        </span>
+
+                        <h3 class="game-title">
+                            SinkShot
+                            <span class="sub" lang="en">Pull, aim, release ball puzzle</span>
+                            <span class="sub" lang="tr">Çek, nişan al, bırak top bulmacası</span>
+                        </h3>
+
+                        <p lang="en">
+                            Pull back, aim and let go. Bank the ball off walls, bumpers and
+                            spinning windmills until it drops into the hole, with a new
+                            mechanic every ten levels. No account, and it plays offline.
+                        </p>
+                        <p lang="tr">
+                            Geri çek, nişan al, bırak. Topu duvarlardan, tamponlardan ve dönen
+                            yel değirmenlerinden sektirerek deliğe düşür; her on seviyede yeni
+                            bir mekanik. Hesap gerekmez, internetsiz de oynanır.
+                        </p>
+
+                        <ul class="chips">
+                            <li><span lang="en">One gesture</span><span lang="tr">Tek hareket</span></li>
+                            <li><b>10</b> <span lang="en">levels per new mechanic</span><span lang="tr">seviyede bir yeni mekanik</span></li>
+                            <li><span lang="en">Offline</span><span lang="tr">Çevrimdışı</span></li>
+                        </ul>
+
+                        <div class="btn-row">
+                            <a class="btn btn-primary" href="/sinkshot/">
+                                <span lang="en">Explore SinkShot</span>
+                                <span lang="tr">SinkShot'u incele</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="game-art">
+                        <svg class="art" viewBox="0 0 260 400" role="img" aria-labelledby="sink-art-title">
+                            <title id="sink-art-title">A top-down puzzle board: a ball's dotted path bounces off a
+                                wall and a bumper into the hole</title>
+                            <rect x="8" y="8" width="244" height="384" rx="22" fill="#F4F8FC" stroke="#1F3B66"
+                                stroke-width="6" />
+                            <g fill="#1F3B66" opacity=".07">
+                                <circle cx="60" cy="70" r="3" /><circle cx="130" cy="70" r="3" /><circle cx="200" cy="70" r="3" />
+                                <circle cx="60" cy="150" r="3" /><circle cx="130" cy="150" r="3" /><circle cx="200" cy="150" r="3" />
+                                <circle cx="60" cy="230" r="3" /><circle cx="130" cy="230" r="3" /><circle cx="200" cy="230" r="3" />
+                                <circle cx="60" cy="310" r="3" /><circle cx="130" cy="310" r="3" /><circle cx="200" cy="310" r="3" />
+                            </g>
+                            <!-- inner wall block -->
+                            <rect x="26" y="168" width="128" height="22" rx="8" fill="#3A5A8C" />
+                            <!-- bumper -->
+                            <circle cx="182" cy="128" r="20" fill="#FFB547" stroke="#C47F16" stroke-width="4" />
+                            <circle cx="182" cy="128" r="8" fill="#FFF3DA" />
+                            <!-- windmill -->
+                            <g transform="translate(70 104)">
+                                <rect x="-34" y="-5" width="68" height="10" rx="5" fill="#5C7FB8"
+                                    transform="rotate(25)" />
+                                <rect x="-34" y="-5" width="68" height="10" rx="5" fill="#5C7FB8"
+                                    transform="rotate(115)" />
+                                <circle r="6" fill="#1F3B66" />
+                            </g>
+                            <!-- hole -->
+                            <circle cx="118" cy="58" r="22" fill="#0E1E36" />
+                            <circle cx="118" cy="58" r="27" fill="none" stroke="#2F63C8" stroke-width="3"
+                                stroke-dasharray="5 5" />
+                            <!-- path -->
+                            <path d="M150 336 L232 236 L178 148 M168 112 L126 74" fill="none" stroke="#2F63C8"
+                                stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" />
+                            <!-- ball -->
+                            <ellipse cx="152" cy="350" rx="15" ry="6" fill="#0E1E36" opacity=".18" />
+                            <circle cx="150" cy="336" r="15" fill="#2F63C8" />
+                            <circle cx="145" cy="331" r="4.5" fill="#FFFFFF" opacity=".75" />
+                            <!-- pull indicator -->
+                            <path d="M150 336 L118 376" stroke="#1F3B66" stroke-width="3" stroke-linecap="round"
+                                opacity=".35" />
                         </svg>
                     </div>
                 </article>
