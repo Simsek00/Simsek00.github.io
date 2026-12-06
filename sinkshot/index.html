@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SinkShot — pull, aim, release ball puzzle | Meok Apps</title>
+    <meta name="description"
+        content="A top-down ball puzzle: pull back, aim and let go to sink the ball in the hole. Bank shots off walls, bumpers and windmills, a new mechanic every ten levels, and offline play.">
+    <meta name="theme-color" content="#DCEBFA">
+    <link rel="canonical" href="https://simsek00.github.io/sinkshot/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Meok Apps">
+    <meta property="og:title" content="SinkShot — pull, aim, release ball puzzle">
+    <meta property="og:description"
+        content="Pull back, aim and let go. Bank the ball off walls, bumpers and windmills into the hole. A new mechanic every ten levels, no account and offline play.">
+    <meta property="og:url" content="https://simsek00.github.io/sinkshot/">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314323F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23E5484D' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="/assets/site.css">
+
+    <script>
+        (function () {
+            var r = document.documentElement, lang = null, theme = null;
+            try { lang = localStorage.getItem('meok-lang'); theme = localStorage.getItem('meok-theme'); } catch (e) { }
+            if (lang !== 'tr' && lang !== 'en') {
+                lang = (navigator.language || 'en').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+            }
+            r.setAttribute('data-lang', lang);
+            r.setAttribute('lang', lang);
+            if (theme === 'dark' || theme === 'light') r.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <style>
+        /* SinkShot's own cool ground, on top of the shared neutral palette. */
+        body.t-sink {
+            --bg: #F3F7FB;
+            --bg-2: #E8EFF7;
+            --surface: #FFFFFF;
+            --surface-2: #EEF3F9;
+            --ink: #13213A;
+            --ink-2: #4A5A72;
+            --ink-3: #7A889C;
+            --line: #DDE6F0;
+            --line-strong: #C9D6E5;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) body.t-sink {
+                --bg: #0A111C;
+                --bg-2: #0E1623;
+                --surface: #131D2C;
+                --surface-2: #1A2638;
+                --ink: #E8EEF7;
+                --ink-2: #A5B3C7;
+                --ink-3: #7889A0;
+                --line: #1F2B3D;
+                --line-strong: #2C3B52;
+            }
+        }
+
+        :root[data-theme="dark"] body.t-sink {
+            --bg: #0A111C;
+            --bg-2: #0E1623;
+            --surface: #131D2C;
+            --surface-2: #1A2638;
+            --ink: #E8EEF7;
+            --ink-2: #A5B3C7;
+            --ink-3: #7889A0;
+            --line: #1F2B3D;
+            --line-strong: #2C3B52;
+        }
+
+        .hero.pool {
+            background: linear-gradient(180deg, #DCEBFA 0%, var(--bg) 78%);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .hero.pool {
+                background: linear-gradient(180deg, #17283F 0%, var(--bg) 78%);
+            }
+        }
+
+        :root[data-theme="dark"] .hero.pool {
+            background: linear-gradient(180deg, #17283F 0%, var(--bg) 78%);
+        }
+
+        .hero.pool .hero-pattern {
+            color: #2F63C8;
+            opacity: .22;
+        }
+
+        .board {
+            width: min(15rem, 62vw);
+            height: auto;
+            display: block;
+            margin-inline: auto;
+            filter: drop-shadow(0 24px 44px rgba(15, 40, 90, .24));
+        }
+
+        /* ---- mechanics, one per ten levels ---- */
+
+        .mechanics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+            gap: 1px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            background: var(--line);
+            border: 1px solid var(--line);
+            border-radius: var(--r-md);
+            overflow: hidden;
+        }
+
+        .mechanics li {
+            display: flex;
+            gap: .9rem;
+            align-items: center;
+            background: var(--surface);
+            padding: 1.2rem 1.3rem;
+        }
+
+        .mechanics svg {
+            flex: none;
+        }
+
+        .mechanics b {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .mechanics span {
+            color: var(--ink-3);
+            font-size: .9rem;
+        }
+
+        .honest {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            padding: clamp(1.6rem, 4vw, 2.6rem);
+        }
+
+        .honest ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+            gap: 1.2rem 2rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .honest li {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+            font-size: .96rem;
+            color: var(--ink-2);
+        }
+
+        .honest li svg {
+            flex: none;
+            margin-top: .28rem;
+            color: var(--accent);
+        }
+
+        .honest li b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .honest .note {
+            margin: 1.6rem 0 0;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--line);
+            color: var(--ink-3);
+            font-size: .9rem;
+        }
+    </style>
+</head>
+
+<body class="t-sink">
+
+    <a class="skip-link" href="#main">
+        <span lang="en">Skip to content</span>
+        <span lang="tr">İçeriğe geç</span>
+    </a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="/" aria-label="Meok Apps">
+                <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
+                    <path d="M12 1 L22.4 7 V19 L12 25 L1.6 19 V7 Z" fill="currentColor" opacity=".12" />
+                    <path d="M12 1 L22.4 7 V19 L12 25 L1.6 19 V7 Z" fill="none" stroke="currentColor"
+                        stroke-width="1.5" />
+                    <path d="M12 7.6 L17.2 10.6 V16.6 L12 19.6 L6.8 16.6 V10.6 Z" fill="currentColor" />
+                </svg>
+                Meok Apps
+            </a>
+
+            <nav class="nav" aria-label="Main">
+                <a href="/">
+                    <span lang="en">Home</span><span lang="tr">Ana sayfa</span>
+                </a>
+                <a href="/portfolio/">
+                    <span lang="en">Portfolio</span><span lang="tr">Portfolyo</span>
+                </a>
+                <a href="/pitch-tactics/">Pitch Tactics</a>
+                <a href="/hexaword/">HexaWord</a>
+                <a href="/sinkshot/" aria-current="page">SinkShot</a>
+                <a href="/about/">
+                    <span lang="en">About</span><span lang="tr">Hakkımda</span>
+                </a>
+            </nav>
+
+            <div class="controls">
+                <div class="switch" role="group" aria-label="Language / Dil">
+                    <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+                    <button type="button" data-set-lang="tr" aria-pressed="false">TR</button>
+                </div>
+                <button type="button" class="icon-btn" data-toggle-theme aria-label="Switch theme">
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4.5" />
+                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+                    </svg>
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+
+        <!-- ============================ hero ============================ -->
+        <div class="hero pool">
+            <svg class="hero-pattern" aria-hidden="true">
+                <defs>
+                    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+                        <circle cx="18" cy="18" r="1.6" fill="currentColor" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#dots)" />
+            </svg>
+
+            <div class="wrap">
+                <div class="hero-grid">
+                    <div>
+                        <span class="badge soon">
+                            <span class="dot"></span>
+                            <span lang="en">Coming soon to Google Play and the App Store</span>
+                            <span lang="tr">Yakında Google Play ve App Store'da</span>
+                        </span>
+
+                        <h1 style="margin-top:1.2rem">SinkShot</h1>
+
+                        <p class="lede" lang="en" style="margin-top:1rem">
+                            Pull back, aim and let go. Bank the ball off walls, bumpers and
+                            spinning windmills until it drops into the hole. One gesture, short
+                            levels, and a new twist every ten levels. A top-down ball puzzle
+                            that plays offline.
+                        </p>
+                        <p class="lede" lang="tr" style="margin-top:1rem">
+                            Geri çek, nişan al, bırak. Topu duvarlardan, tamponlardan ve dönen
+                            yel değirmenlerinden sektirerek deliğe düşür. Tek hareket, kısa
+                            seviyeler ve her on seviyede yeni bir sürpriz. İnternetsiz de
+                            oynanan, üstten bakışlı bir top bulmacası.
+                        </p>
+
+                        <div class="btn-row">
+                            <a class="btn btn-primary" href="#play">
+                                <span lang="en">How it plays</span>
+                                <span lang="tr">Nasıl oynanıyor</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M12 5v14M5 12l7 7 7-7" />
+                                </svg>
+                            </a>
+                            <a class="btn btn-ghost" href="/portfolio/#sinkshot">
+                                <span lang="en">How it was built</span>
+                                <span lang="tr">Nasıl yapıldı</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <svg class="board" viewBox="0 0 260 400" role="img" aria-labelledby="ss-art">
+                            <title id="ss-art">A top-down puzzle board: a ball's dotted path bounces off a
+                                wall and a bumper into the hole</title>
+                            <rect x="8" y="8" width="244" height="384" rx="22" fill="#F4F8FC" stroke="#1F3B66"
+                                stroke-width="6" />
+                            <g fill="#1F3B66" opacity=".07">
+                                <circle cx="60" cy="70" r="3" /><circle cx="130" cy="70" r="3" /><circle cx="200" cy="70" r="3" />
+                                <circle cx="60" cy="150" r="3" /><circle cx="130" cy="150" r="3" /><circle cx="200" cy="150" r="3" />
+                                <circle cx="60" cy="230" r="3" /><circle cx="130" cy="230" r="3" /><circle cx="200" cy="230" r="3" />
+                                <circle cx="60" cy="310" r="3" /><circle cx="130" cy="310" r="3" /><circle cx="200" cy="310" r="3" />
+                            </g>
+                            <!-- inner wall block -->
+                            <rect x="26" y="168" width="128" height="22" rx="8" fill="#3A5A8C" />
+                            <!-- bumper -->
+                            <circle cx="182" cy="128" r="20" fill="#FFB547" stroke="#C47F16" stroke-width="4" />
+                            <circle cx="182" cy="128" r="8" fill="#FFF3DA" />
+                            <!-- windmill -->
+                            <g transform="translate(70 104)">
+                                <rect x="-34" y="-5" width="68" height="10" rx="5" fill="#5C7FB8"
+                                    transform="rotate(25)" />
+                                <rect x="-34" y="-5" width="68" height="10" rx="5" fill="#5C7FB8"
+                                    transform="rotate(115)" />
+                                <circle r="6" fill="#1F3B66" />
+                            </g>
+                            <!-- hole -->
+                            <circle cx="118" cy="58" r="22" fill="#0E1E36" />
+                            <circle cx="118" cy="58" r="27" fill="none" stroke="#2F63C8" stroke-width="3"
+                                stroke-dasharray="5 5" />
+                            <!-- path -->
+                            <path d="M150 336 L232 236 L178 148 M168 112 L126 74" fill="none" stroke="#2F63C8"
+                                stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" />
+                            <!-- ball -->
+                            <ellipse cx="152" cy="350" rx="15" ry="6" fill="#0E1E36" opacity=".18" />
+                            <circle cx="150" cy="336" r="15" fill="#2F63C8" />
+                            <circle cx="145" cy="331" r="4.5" fill="#FFFFFF" opacity=".75" />
+                            <!-- pull indicator -->
+                            <path d="M150 336 L118 376" stroke="#1F3B66" stroke-width="3" stroke-linecap="round"
+                                opacity=".35" />
+                        </svg>
+                    </div>
+                </div>
+
+                <ul class="stats">
+                    <li>
+                        <b>1</b>
+                        <span lang="en">gesture: pull, aim, release</span>
+                        <span lang="tr">hareket: çek, nişan al, bırak</span>
+                    </li>
+                    <li>
+                        <b>10</b>
+                        <span lang="en">levels between new mechanics</span>
+                        <span lang="tr">seviyede bir yeni mekanik</span>
+                    </li>
+                    <li>
+                        <b>0</b>
+                        <span lang="en">accounts to create</span>
+                        <span lang="tr">hesap açma zorunluluğu</span>
+                    </li>
+                    <li>
+                        <b>0</b>
+                        <span lang="en">internet needed</span>
+                        <span lang="tr">internet gereksinimi</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <hr class="rule">
+
+        <!-- ========================== how to play ========================= -->
+        <section id="play">
+            <div class="wrap">
+                <div class="section-head center">
+                    <p class="eyebrow plain">
+                        <span lang="en">How to play</span>
+                        <span lang="tr">Nasıl oynanır</span>
+                    </p>
+                    <h2>
+                        <span lang="en">Pull, aim, release</span>
+                        <span lang="tr">Çek, nişan al, bırak</span>
+                    </h2>
+                </div>
+
+                <ol class="steps reveal">
+                    <li>
+                        <div>
+                            <h3 lang="en">Pull back on the ball</h3>
+                            <h3 lang="tr">Topu geri çek</h3>
+                            <p lang="en">Drag away from where you want to shoot. The further you pull,
+                                the harder the shot.</p>
+                            <p lang="tr">Atmak istediğin yönün tersine sürükle. Ne kadar çok çekersen
+                                atış o kadar güçlü olur.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <h3 lang="en">Read the angles</h3>
+                            <h3 lang="tr">Açıları oku</h3>
+                            <p lang="en">The hole is rarely in a straight line. Plan the bounce off a
+                                wall, a bumper or a moving block.</p>
+                            <p lang="tr">Delik nadiren düz bir çizgide durur. Duvardan, tampondan ya da
+                                hareketli bloktan sekmeyi planla.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <h3 lang="en">Let go and sink it</h3>
+                            <h3 lang="tr">Bırak ve deliğe sok</h3>
+                            <p lang="en">Drop the ball in the hole to clear the level and collect your
+                                stars.</p>
+                            <p lang="tr">Topu deliğe düşürünce seviye biter, yıldızlarını
+                                toplarsın.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- ============================ features ========================== -->
+        <section id="inside">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">
+                        <span lang="en">In the game</span>
+                        <span lang="tr">Oyunda</span>
+                    </p>
+                    <h2>
+                        <span lang="en">What's in SinkShot</span>
+                        <span lang="tr">SinkShot'ta neler var</span>
+                    </h2>
+                </div>
+
+                <div class="cards">
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="7" cy="17" r="3" />
+                                <path d="M9.5 14.5 19 5M14 5h5v5" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">One-finger shots</h3>
+                        <h3 lang="tr">Tek parmakla atış</h3>
+                        <p lang="en">Pull, aim, release. Easy to pick up in a second, with angles that
+                            take a while to master.</p>
+                        <p lang="tr">Çek, nişan al, bırak. Bir saniyede öğreniliyor, açılarda
+                            ustalaşmak ise zaman alıyor.</p>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="2" />
+                                <path d="M12 10V3.5M14 12h6.5M12 14v6.5M10 12H3.5" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">A new mechanic every ten levels</h3>
+                        <h3 lang="tr">Her on seviyede yeni mekanik</h3>
+                        <p lang="en">Moving blocks, bumpers, windmills: just when a trick feels
+                            familiar, the board learns a new one.</p>
+                        <p lang="tr">Hareketli bloklar, tamponlar, yel değirmenleri: bir numarayı
+                            tam çözdüğünde tahta yenisini öğreniyor.</p>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">Stars to chase</h3>
+                        <h3 lang="tr">Peşine düşülecek yıldızlar</h3>
+                        <p lang="en">Every level has stars to earn. Your stars and progress are saved,
+                            so you can come back to the ones you missed.</p>
+                        <p lang="tr">Her seviyede kazanılacak yıldızlar var. Yıldızların ve ilerlemen
+                            kaydediliyor; kaçırdıklarına geri dönebilirsin.</p>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 12.5 9.5 18 20 6.5" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">Every level is solvable</h3>
+                        <h3 lang="tr">Her seviye çözülebilir</h3>
+                        <p lang="en">Levels are built in a dedicated editor and checked by a validator
+                            before they ship. The shot is always there to find.</p>
+                        <p lang="tr">Seviyeler özel bir editörde hazırlanıp yayımlanmadan önce bir
+                            doğrulayıcıdan geçiyor. Doğru atış her zaman var.</p>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M11 5 6 9H3v6h3l5 4Z" />
+                                <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">Sound, music and haptics</h3>
+                        <h3 lang="tr">Ses, müzik ve titreşim</h3>
+                        <p lang="en">Sound effects, music and haptic feedback, each with its own switch
+                            in the settings.</p>
+                        <p lang="tr">Ses efektleri, müzik ve dokunsal titreşim; her birini ayarlardan
+                            ayrı ayrı kapatabilirsin.</p>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 12.5 21 4l-4.5 16.5-4-6.5-6.5-1.5Z" />
+                            </svg>
+                        </div>
+                        <h3 lang="en">Plays offline</h3>
+                        <h3 lang="tr">Çevrimdışı oynanır</h3>
+                        <p lang="en">On the subway, on a plane, out of range. The levels and your
+                            progress both live on your device.</p>
+                        <p lang="tr">Metroda, uçakta, çekmeyen yerde. Seviyeler de ilerlemen de
+                            cihazında duruyor.</p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- ============================ mechanics ========================= -->
+        <section id="mechanics">
+            <div class="wrap">
+                <div class="section-head center">
+                    <p class="eyebrow plain">
+                        <span lang="en">On the board</span>
+                        <span lang="tr">Tahtada</span>
+                    </p>
+                    <h2>
+                        <span lang="en">Things to bounce off</span>
+                        <span lang="tr">Sektirebileceğin şeyler</span>
+                    </h2>
+                    <p lang="en">
+                        Every ten levels, something new joins the board and changes how
+                        you read it.
+                    </p>
+                    <p lang="tr">
+                        Her on seviyede tahtaya yeni bir şey ekleniyor ve onu okuma şeklini
+                        değiştiriyor.
+                    </p>
+                </div>
+
+                <ul class="mechanics reveal">
+                    <li>
+                        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                            <rect x="4" y="15" width="32" height="10" rx="4" fill="#3A5A8C" />
+                        </svg>
+                        <div>
+                            <b lang="en">Walls</b><b lang="tr">Duvarlar</b>
+                            <span lang="en">The first bank shots</span>
+                            <span lang="tr">İlk sektirmeler</span>
+                        </div>
+                    </li>
+                    <li>
+                        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                            <rect x="9" y="15" width="22" height="10" rx="4" fill="#5C7FB8" />
+                            <path d="M3 20h4M33 20h4" stroke="#5C7FB8" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                        <div>
+                            <b lang="en">Moving blocks</b><b lang="tr">Hareketli bloklar</b>
+                            <span lang="en">Timing matters</span>
+                            <span lang="tr">Zamanlama önemli</span>
+                        </div>
+                    </li>
+                    <li>
+                        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                            <circle cx="20" cy="20" r="13" fill="#FFB547" stroke="#C47F16" stroke-width="3" />
+                            <circle cx="20" cy="20" r="5" fill="#FFF3DA" />
+                        </svg>
+                        <div>
+                            <b lang="en">Bumpers</b><b lang="tr">Tamponlar</b>
+                            <span lang="en">They push back harder</span>
+                            <span lang="tr">Daha sert geri iterler</span>
+                        </div>
+                    </li>
+                    <li>
+                        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                            <g transform="translate(20 20)">
+                                <rect x="-17" y="-3" width="34" height="6" rx="3" fill="#5C7FB8" transform="rotate(25)" />
+                                <rect x="-17" y="-3" width="34" height="6" rx="3" fill="#5C7FB8" transform="rotate(115)" />
+                                <circle r="4" fill="#1F3B66" />
+                            </g>
+                        </svg>
+                        <div>
+                            <b lang="en">Windmills</b><b lang="tr">Yel değirmenleri</b>
+                            <span lang="en">A gap that keeps turning</span>
+                            <span lang="tr">Sürekli dönen bir boşluk</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- ============================= honest =========================== -->
+        <section id="honest">
+            <div class="wrap narrow">
+                <div class="section-head">
+                    <p class="eyebrow">
+                        <span lang="en">Plainly</span>
+                        <span lang="tr">Açıkça</span>
+                    </p>
+                    <h2>
+                        <span lang="en">What it does not do</span>
+                        <span lang="tr">Yapmadığı şeyler</span>
+                    </h2>
+                </div>
+
+                <div class="honest reveal">
+                    <ul>
+                        <li>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 12.5 9.5 18 20 6.5" />
+                            </svg>
+                            <span lang="en"><b>No account.</b> Open the app and you are already
+                                playing.</span>
+                            <span lang="tr"><b>Hesap yok.</b> Uygulamayı açtığın anda oynuyorsun.</span>
+                        </li>
+                        <li>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 12.5 9.5 18 20 6.5" />
+                            </svg>
+                            <span lang="en"><b>No tracking.</b> The game's own code sends nothing about
+                                you to a server.</span>
+                            <span lang="tr"><b>Takip yok.</b> Oyunun kendi kodu senin hakkında hiçbir
+                                sunucuya veri göndermiyor.</span>
+                        </li>
+                        <li>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 12.5 9.5 18 20 6.5" />
+                            </svg>
+                            <span lang="en"><b>No ads or purchases</b> in this version.</span>
+                            <span lang="tr">Bu sürümde <b>reklam ve satın alma yok.</b></span>
+                        </li>
+                        <li>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 12.5 9.5 18 20 6.5" />
+                            </svg>
+                            <span lang="en"><b>No data you can't delete.</b> "Delete my data" in the
+                                settings wipes your save.</span>
+                            <span lang="tr"><b>Silemeyeceğin veri yok.</b> Ayarlardaki "Verilerimi
+                                sil" kaydını tamamen temizler.</span>
+                        </li>
+                    </ul>
+
+                    <p class="note" lang="en">
+                        If ads or purchases are added in a later version, the
+                        <a href="/sinkshot/privacy/">privacy policy</a> will be updated first
+                        and you will be asked for consent where it is required.
+                    </p>
+                    <p class="note" lang="tr">
+                        İleriki bir sürümde reklam veya satın alma eklenirse önce
+                        <a href="/sinkshot/privacy/">gizlilik politikası</a> güncellenecek,
+                        gereken yerlerde onayın istenecek.
+                    </p>
+                </div>
+
+                <div class="btn-row center" style="margin-top:2.5rem">
+                    <a class="btn btn-primary" href="/sinkshot/privacy/">
+                        <span lang="en">Read the privacy policy</span>
+                        <span lang="tr">Gizlilik politikasını oku</span>
+                    </a>
+                    <a class="btn btn-quiet" href="/hexaword/">
+                        <span lang="en">Out now from Meok Apps: HexaWord</span>
+                        <span lang="tr">Meok Apps'ten şimdi çıktı: HexaWord</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <h3>SinkShot</h3>
+                    <ul>
+                        <li>Meok Apps · Android · iPhone</li>
+                        <li>
+                            <span lang="en">Coming soon</span><span lang="tr">Yakında</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>
+                        <span lang="en">Elsewhere</span><span lang="tr">Diğer</span>
+                    </h3>
+                    <ul>
+                        <li>
+                            <a href="/">
+                                <span lang="en">All games</span><span lang="tr">Tüm oyunlar</span>
+                            </a>
+                        </li>
+                        <li><a href="/hexaword/">HexaWord</a></li>
+                        <li><a href="/pitch-tactics/">Pitch Tactics</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>
+                        <span lang="en">Legal</span><span lang="tr">Yasal</span>
+                    </h3>
+                    <ul>
+                        <li>
+                            <a href="/sinkshot/privacy/">
+                                <span lang="en">Privacy policy</span>
+                                <span lang="tr">Gizlilik politikası</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/sinkshot/terms/">
+                                <span lang="en">Terms of use</span>
+                                <span lang="tr">Kullanım koşulları</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>
+                        <span lang="en">Contact</span><span lang="tr">İletişim</span>
+                    </h3>
+                    <ul>
+                        <li><a href="mailto:55mehmetokur@gmail.com">55mehmetokur@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© <span data-year>2026</span> Meok Apps · SinkShot</span>
+                <span lang="en">Made in Unity · Android · iPhone</span>
+                <span lang="tr">Unity ile yapıldı · Android · iPhone</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.PAGE_META = {
+            en: {
+                title: 'SinkShot — pull, aim, release ball puzzle | Meok Apps',
+                desc: 'A top-down ball puzzle: pull back, aim and let go to sink the ball in the hole. Bank shots off walls, bumpers and windmills, a new mechanic every ten levels, and offline play.'
+            },
+            tr: {
+                title: 'SinkShot — çek, nişan al, bırak top bulmacası | Meok Apps',
+                desc: 'Üstten bakışlı top bulmacası: geri çek, nişan al ve bırakarak topu deliğe düşür. Duvar, tampon ve yel değirmenlerinden sektirme, her on seviyede yeni mekanik ve çevrimdışı oynanış.'
+            }
+        };
+    </script>
+    <script src="/assets/site.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "SinkShot: Ball Puzzle",
+      "url": "https://simsek00.github.io/sinkshot/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Android, iOS",
+      "gamePlatform": ["Android", "iPhone"],
+      "author": { "@type": "Organization", "name": "Meok Apps", "url": "https://simsek00.github.io/" },
+      "publisher": { "@type": "Organization", "name": "Meok Apps" },
+      "description": "A top-down pull, aim and release ball puzzle with bank shots off walls, bumpers and windmills, a new mechanic every ten levels and offline play."
+    }
+    </script>
+
+</body>
+
+</html>

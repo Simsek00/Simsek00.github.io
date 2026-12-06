@@ -376,6 +376,7 @@ PAGE = """<!DOCTYPE html>
                 </a>
                 <a href="/pitch-tactics/"{pt_current}>Pitch Tactics</a>
                 <a href="/hexaword/"{hw_current}>HexaWord</a>
+                <a href="/sinkshot/"{ss_current}>SinkShot</a>
                 <a href="/about/">
                     <span lang="en">About</span><span lang="tr">Hakkımda</span>
                 </a>
@@ -528,6 +529,7 @@ GAMES = {
         extra_style=HEX_STYLE,
         hw_current=' aria-current="page"',
         pt_current="",
+        ss_current="",
         other_name="Pitch Tactics",
         other_path="/pitch-tactics/",
         other_privacy="/pitch-tactics/privacy/",
@@ -564,6 +566,7 @@ GAMES = {
         extra_style="",
         hw_current="",
         pt_current=' aria-current="page"',
+        ss_current="",
         other_name="HexaWord",
         other_path="/hexaword/",
         other_privacy="/hexaword/privacy/",
@@ -593,13 +596,13 @@ GAMES = {
 
 SINKSHOT_BASE = dict(
     game_name="SinkShot",
-    # No page of its own until the game ships; the portfolio entry is what exists.
-    game_path="/portfolio/#sinkshot",
+    game_path="/sinkshot/",
     body_class="t-sink",
     theme_color="#14323F",
     extra_style="",
     hw_current="",
     pt_current="",
+    ss_current=' aria-current="page"',
     other_name="HexaWord",
     other_path="/hexaword/",
     other_privacy="/hexaword/privacy/",

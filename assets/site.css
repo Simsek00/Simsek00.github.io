@@ -1,7 +1,7 @@
 /* ==========================================================================
    Meok Apps — shared design system
-   Three pages share this sheet: the studio hub, Pitch Tactics, HexaWord.
-   Each page sets a palette class on <body> (.t-studio / .t-pitch / .t-hex);
+   Every page shares this sheet: the studio hub, Pitch Tactics, HexaWord, SinkShot.
+   Each page sets a palette class on <body> (.t-studio / .t-pitch / .t-hex / .t-sink);
    only the accent tokens change, so the pages read as one site.
    ========================================================================== */
 
@@ -107,6 +107,13 @@ body.t-hex {
     --hero-glow: rgba(226, 177, 91, .34);
 }
 
+body.t-sink {
+    --accent: #2F63C8;
+    --accent-ink: #FFFFFF;
+    --accent-soft: rgba(47, 99, 200, .1);
+    --hero-glow: rgba(47, 99, 200, .24);
+}
+
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) body.t-studio {
         --accent: #D9AC63;
@@ -127,6 +134,13 @@ body.t-hex {
         --accent-ink: #241F18;
         --accent-soft: rgba(226, 177, 91, .14);
         --hero-glow: rgba(226, 177, 91, .18);
+    }
+
+    :root:not([data-theme="light"]) body.t-sink {
+        --accent: #82A9F2;
+        --accent-ink: #0B1730;
+        --accent-soft: rgba(130, 169, 242, .14);
+        --hero-glow: rgba(47, 99, 200, .22);
     }
 }
 
@@ -149,6 +163,13 @@ body.t-hex {
     --accent-ink: #241F18;
     --accent-soft: rgba(226, 177, 91, .14);
     --hero-glow: rgba(226, 177, 91, .18);
+}
+
+:root[data-theme="dark"] body.t-sink {
+    --accent: #82A9F2;
+    --accent-ink: #0B1730;
+    --accent-soft: rgba(130, 169, 242, .14);
+    --hero-glow: rgba(47, 99, 200, .22);
 }
 
 /* --- language switch ----------------------------------------------------

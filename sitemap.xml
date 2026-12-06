@@ -16,6 +16,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://simsek00.github.io/sinkshot/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://simsek00.github.io/portfolio/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
