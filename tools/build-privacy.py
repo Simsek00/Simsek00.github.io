@@ -317,7 +317,7 @@ PAGE = """<!DOCTYPE html>
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{head_extra}    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{title_en}</title>
     <meta name="description" content="{desc_en}">
     <meta name="theme-color" content="{theme_color}">
@@ -546,10 +546,10 @@ GAMES = {
         title_tr="HexaWord Gizlilik Politikası | Meok Apps",
         desc_en=(
             "The privacy policy for HexaWord: what the game stores on your device, what "
-            "Google AdMob receives, and your rights under the KVKK and the GDPR."
+            "Google AdMob and Unity Ads receive, and your rights under the KVKK and the GDPR."
         ),
         desc_tr=(
-            "HexaWord gizlilik politikası: oyunun cihazınızda ne sakladığı, Google AdMob'un "
+            "HexaWord gizlilik politikası: oyunun cihazınızda ne sakladığı, Google AdMob ve Unity Ads'in "
             "ne aldığı ve KVKK ile GDPR kapsamındaki haklarınız."
         ),
     ),
@@ -654,8 +654,13 @@ def build(key: str, md_tr: str, md_en: str) -> str:
         render_policy(parse(md, lang), lang, cfg["game_path"], cfg["game_name"])
         for lang, md in (("en", md_en), ("tr", md_tr))
     )
+    # Optional per-game <head> markup (HexaWord: the Whop pixel), kept in a file
+    # so that rebuilding the page does not drop it.
+    head_file = os.path.join(ROOT, "tools", f"{key}-head.html")
+    head_extra = open(head_file, encoding="utf-8").read() if os.path.exists(head_file) else ""
     return PAGE.format(
         body=body,
+        head_extra=head_extra,
         title_en_js=js(cfg["title_en"]),
         title_tr_js=js(cfg["title_tr"]),
         desc_en_js=js(cfg["desc_en"]),
